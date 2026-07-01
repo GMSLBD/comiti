@@ -1,8 +1,8 @@
-```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
+  <!-- fixed typo: viewport-fit-cover -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
   <title>কমিটি ডিরেক্টরি | আপডেটেড তালিকা</title>
   <style>
@@ -666,6 +666,17 @@
     { position: "সদস্য", name: "মাহমুদুল হাসান" }
   ];
 
+  // ----- utility: normalize Bangla text for search -----
+  // Removes invisible ZWJ (U+200D) and ZWNJ (U+200C) characters,
+  // normalizes multiple spaces, and trims.
+  function normalizeBengaliText(str) {
+    return str
+      .replace(/[\u200C\u200D]/g, '')   // strip zero-width joiners/non-joiners
+      .replace(/\s+/g, ' ')             // collapse multiple spaces
+      .trim()
+      .toLowerCase();
+  }
+
   // ----- helper functions -----
   function getAllPositions() {
     const posMap = new Map();
@@ -751,14 +762,17 @@
     closeDropdown();
   }
 
+  // 🔍 improved search: normalize both query & stored names before comparing
   function searchByName() {
     const query = document.getElementById("searchInput").value;
-    const q = query.trim().toLowerCase();
-    if (q === "") {
+    const normalizedQuery = normalizeBengaliText(query);
+    if (normalizedQuery === "") {
       showAllMembers();
       return;
     }
-    const results = committeeData.filter(item => item.name.toLowerCase().includes(q));
+    const results = committeeData.filter(item =>
+      normalizeBengaliText(item.name).includes(normalizedQuery)
+    );
     if (results.length === 0) {
       renderMembers([], `🔎 "${query}" - কোনো ফলাফল পাওয়া যায়নি`);
     } else {
@@ -811,4 +825,3 @@
 </script>
 </body>
 </html>
-```
