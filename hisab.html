@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>হিসাব খাতা</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f4f6f3;color:#14201a}
+header{background:linear-gradient(135deg,#0c4a6e,#083654 60%,#006a4e 160%);color:#fff;padding:28px 16px 22px;text-align:center}
+h1{font-family:'Noto Serif Bengali',serif;margin:0;font-size:clamp(24px,5vw,36px)}
+.wrap{max-width:920px;margin:0 auto;padding:16px 14px 50px}
+.panel{background:#fff;border:1px solid #e1e8e2;border-radius:16px;padding:20px;max-width:460px;margin:24px auto}
+.panel label,.form label{display:block;font-weight:600;margin:13px 0 6px}
+input,select,textarea{font-family:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #c9d4cc;border-radius:12px;background:#fff;width:100%}
+.btn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:#006a4e;color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.btn2{padding:10px 16px;border:0;border-radius:10px;background:#0c4a6e;color:#fff;font-family:inherit;font-weight:700;cursor:pointer}
+.btn3{padding:8px 12px;border:1.5px solid #c9d4cc;border-radius:10px;background:#fff;font-family:inherit;font-weight:600;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid #e1e8e2;border-radius:14px;padding:14px;text-align:center}
+.stat b{font-size:22px;display:block}.stat span{color:#5a6b60}
+.in{color:#006a4e}.out{color:#b91c1c}.bal{color:#0c4a6e}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.bar input,.bar select{width:auto;flex:1;min-width:140px}
+.form{background:#fff;border:1px solid #e1e8e2;border-radius:16px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 14px}
+.type{display:flex;gap:8px}.type button{flex:1;padding:12px;border-radius:12px;border:1.5px solid #c9d4cc;background:#fff;font-family:inherit;font-weight:700;cursor:pointer}
+.type button.onIn{background:#006a4e;color:#fff}.type button.onOut{background:#b91c1c;color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+th,td{padding:11px 12px;border-bottom:1px solid #e7ede8;text-align:left;vertical-align:top}
+th{background:#eef4f0}.amt{font-weight:700;white-space:nowrap}.muted{color:#66756b;font-size:14px}
+.msg{margin-top:12px;padding:11px;border-radius:10px;display:none}.msg.ok{display:block;background:#e6f2ec;color:#00573f}.msg.err{display:block;background:#fbe9ec;color:#8a1224}
+@media(max-width:640px){th:nth-child(4),td:nth-child(4){display:none}}
+@media print{header,.bar,.form,.noPrint{display:none}body{background:#fff}}
+</style></head><body>
+<header><h1>হিসাব খাতা</h1><div>টাকা পাওয়া ও ফেরত দেওয়ার হিসাব</div></header>
+<div class="wrap">
+<section id="loginView"><div class="panel">
+<h2 style="margin-top:0">লগইন</h2>
+<p class="muted">প্রথমবার PIN সেট করুন (৪-৬ সংখ্যা)। পরে একই PIN দিয়ে ঢুকবেন।</p>
+<label>PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+<button class="btn" id="loginBtn">ঢুকুন</button><div class="msg" id="loginMsg"></div>
+</div></section>
+<section id="appView" style="display:none">
+<div class="bar"><select id="person"></select><button class="btn3" id="addPerson">+ নতুন ব্যক্তি</button><button class="btn3" id="logout">লগআউট</button></div>
+<div class="stats">
+<div class="stat"><span>মোট পেয়েছি</span><b class="in" id="totalIn">৳০</b></div>
+<div class="stat"><span>মোট ফেরত দিয়েছি</span><b class="out" id="totalOut">৳০</b></div>
+<div class="stat"><span>এখন বাকি আছে</span><b class="bal" id="balance">৳০</b></div>
+<div class="stat"><span>এই মাসে পেয়েছি / দিয়েছি</span><b id="monthStat" style="font-size:17px">-</b></div>
+</div>
+<div class="form"><h3 style="margin-top:0" id="formTitle">নতুন লেনদেন যোগ করুন</h3>
+<div class="type"><button id="typeIn" class="onIn">টাকা পেয়েছি</button><button id="typeOut">টাকা ফেরত দিয়েছি</button></div>
+<div class="grid">
+<div><label>টাকার পরিমাণ (৳)</label><input id="amount" type="number" min="1" placeholder="যেমন: 50000"></div>
+<div><label>তারিখ</label><input id="date" type="date"></div>
+<div><label>মাধ্যম</label><select id="method"><option>ক্যাশ</option><option>বিকাশ</option><option>নগদ</option><option>ব্যাংক</option><option>অন্যান্য</option></select></div>
+<div><label>নোট</label><input id="note" placeholder="কীসের জন্য / মন্তব্য"></div>
+</div>
+<button class="btn" id="saveBtn">সেভ করুন</button>
+<button class="btn3" id="cancelEdit" style="display:none;margin-top:10px;width:100%">বাতিল</button>
+<div class="msg" id="msg"></div></div>
+<div class="bar"><input id="q" type="search" placeholder="নোট বা টাকা দিয়ে খুঁজুন…">
+<input id="month" type="month"><button class="btn3" id="csvBtn">Excel/CSV ডাউনলোড</button><button class="btn3" onclick="print()">প্রিন্ট</button></div>
+<table><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>টাকা</th><th>চলতি ব্যালেন্স</th><th class="noPrint"></th></tr></thead><tbody id="rows"></tbody></table>
+<p class="muted" id="empty"></p>
+</section></div>
+<script>
+const $=id=>document.getElementById(id);
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const fmt=n=>'৳'+bn(Math.abs(n).toLocaleString('en-IN'));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let PIN=sessionStorage.getItem('hisabPin')||'',DATA={persons:[],txns:[]},TYPE='in',EDIT=null;
+async function api(path,body){const r=await fetch('https://hisab.muminulislamsafin.workers.dev'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,...body})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'সমস্যা হয়েছে');return j}
+function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'err')}
+async function load(){DATA=await api('/api/data',{});render()}
+function curPerson(){return $('person').value}
+function render(){
+ const sel=$('person'),keep=sel.value;
+ sel.innerHTML=DATA.persons.map(p=>'<option>'+esc(p)+'</option>').join('');
+ if(DATA.persons.includes(keep))sel.value=keep;
+ const person=curPerson();
+ let txns=DATA.txns.filter(t=>t.person===person).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);
+ let bal=0;txns.forEach(t=>{bal+=t.type==='in'?t.amount:-t.amount;t._bal=bal});
+ const totalIn=txns.filter(t=>t.type==='in').reduce((s,t)=>s+t.amount,0);
+ const totalOut=txns.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
+ $('totalIn').textContent=fmt(totalIn);$('totalOut').textContent=fmt(totalOut);
+ $('balance').textContent=(bal<0?'-':'')+fmt(bal);
+ const ym=new Date().toISOString().slice(0,7);
+ const mi=txns.filter(t=>t.date.startsWith(ym)&&t.type==='in').reduce((s,t)=>s+t.amount,0);
+ const mo=txns.filter(t=>t.date.startsWith(ym)&&t.type==='out').reduce((s,t)=>s+t.amount,0);
+ $('monthStat').innerHTML='<span class="in">'+fmt(mi)+'</span> / <span class="out">'+fmt(mo)+'</span>';
+ const q=$('q').value.trim(),month=$('month').value;
+ const rows=txns.filter(t=>(!month||t.date.startsWith(month))&&(!q||t.note.includes(q)||String(t.amount).includes(q)||t.method.includes(q))).reverse();
+ $('rows').innerHTML=rows.map(t=>'<tr><td>'+bn(t.date)+'</td><td>'+(t.type==='in'?'টাকা পেয়েছি':'টাকা ফেরত দিয়েছি')+'<div class="muted">'+esc(t.method)+(t.note?' · '+esc(t.note):'')+'</div></td><td class="amt '+(t.type==='in'?'in':'out')+'">'+(t.type==='in'?'+':'-')+fmt(t.amount)+'</td><td class="amt bal">'+fmt(t._bal)+'</td><td class="noPrint"><button class="btn3" onclick="editTxn('+t.id+')">Edit</button> <button class="btn3" onclick="delTxn('+t.id+')">Delete</button></td></tr>').join('');
+ $('empty').textContent=rows.length?'':'কোনো লেনদেন নেই। উপরে থেকে প্রথম লেনদেন যোগ করুন।';
+}
+function setType(t){TYPE=t;$('typeIn').className=t==='in'?'onIn':'';$('typeOut').className=t==='out'?'onOut':''}
+$('typeIn').onclick=()=>setType('in');$('typeOut').onclick=()=>setType('out');
+window.editTxn=id=>{const t=DATA.txns.find(x=>x.id===id);EDIT=id;setType(t.type);$('amount').value=t.amount;$('date').value=t.date;$('method').value=t.method;$('note').value=t.note;$('formTitle').textContent='লেনদেন বদলান';$('cancelEdit').style.display='';scrollTo({top:0,behavior:'smooth'})};
+window.delTxn=async id=>{if(!confirm('এই লেনদেন delete করবেন?'))return;try{await api('/api/delete',{id});await load()}catch(e){msg('msg',e.message,false)}};
+$('cancelEdit').onclick=()=>{EDIT=null;$('amount').value='';$('note').value='';$('formTitle').textContent='নতুন লেনদেন যোগ করুন';$('cancelEdit').style.display='none'};
+$('saveBtn').onclick=async()=>{try{
+ const amount=+$('amount').value;if(!amount||amount<=0)throw new Error('সঠিক টাকার পরিমাণ দিন');
+ await api('/api/save',{id:EDIT,person:curPerson(),type:TYPE,amount,date:$('date').value,method:$('method').value,note:$('note').value.trim()});
+ $('cancelEdit').click();msg('msg','সেভ হয়েছে।',true);await load();
+}catch(e){msg('msg',e.message,false)}};
+$('addPerson').onclick=async()=>{const name=prompt('ব্যক্তির নাম লিখুন');if(!name)return;try{await api('/api/person',{name:name.trim()});await load();$('person').value=name.trim();render()}catch(e){msg('msg',e.message,false)}};
+$('person').onchange=render;$('q').oninput=render;$('month').oninput=render;
+$('csvBtn').onclick=()=>{
+ const person=curPerson();let csv='\ufeffতারিখ,ধরন,টাকা,মাধ্যম,নোট\n';
+ DATA.txns.filter(t=>t.person===person).forEach(t=>{csv+=[t.date,t.type==='in'?'পেয়েছি':'ফেরত দিয়েছি',t.amount,t.method,'"'+t.note.replace(/"/g,'""')+'"'].join(',')+'\n'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hisab-'+person+'.csv';a.click();
+};
+$('logout').onclick=()=>{sessionStorage.removeItem('hisabPin');location.reload()};
+$('loginBtn').onclick=async()=>{PIN=$('pin').value.trim();try{await api('/api/login',{});sessionStorage.setItem('hisabPin',PIN);$('loginView').style.display='none';$('appView').style.display='';$('date').value=new Date().toISOString().slice(0,10);await load()}catch(e){msg('loginMsg',e.message,false)}};
+if(PIN){$('pin').value=PIN;$('loginBtn').click()}
+</script></body></html>
